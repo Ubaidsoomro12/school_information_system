@@ -1,122 +1,159 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Navigate
+} from "react-router-dom";
+
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+
+import Login from "./auth/login.jsx";
+
+import SuperAdminDashboard from "./pages/SuperAdminDashboard.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
+import HRMSDashboard from "./pages/HRMSDashboard.jsx";
+import LMSDashboard from "./pages/LMSDashboard.jsx";
+import TeacherDashboard from "./pages/TeacherDashboard.jsx";
+import StudentDashboard from "./pages/StudentDashboard.jsx";
+import ParentDashboard from "./pages/ParentDashboard.jsx";
+import AccountFinanceDashboard from "./pages/AccountFinanceDashboard.jsx";
+import AdministrationDashboard from "./pages/AdministrationDashboard.jsx";
+import LibraryDashboard from "./pages/LibraryDashboard.jsx";
+import TransportDashboard from "./pages/TransportDashboard.jsx";
+import ExaminationDashboard from "./pages/ExaminationDashboard.jsx";
+import InventoryDashboard from "./pages/InventoryDashboard.jsx";
+import HostelDashboard from "./pages/HostelDashboard.jsx";
+import SportsDashboard from "./pages/SportsDashboard.jsx";
+import EventsDashboard from "./pages/EventsDashboard.jsx";
+import MaintenanceDashboard from "./pages/MaintenanceDashboard.jsx";
+
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+    return (
+        <AuthProvider>
+            <BrowserRouter>
+                <Routes>
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+                    {/* Single Login Page */}
+                    <Route path="/login" element={<Login />} />
 
-      <div className="ticks"></div>
+                    {/* Role-protected dashboards */}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+                    <Route path="/super-admin/dashboard" element={
+                        <ProtectedRoute allowedRoleId={1}>
+                            <SuperAdminDashboard />
+                        </ProtectedRoute>
+                    } />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+                    <Route path="/admin/dashboard" element={
+                        <ProtectedRoute allowedRoleId={2}>
+                            <AdminDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/hrms/dashboard" element={
+                        <ProtectedRoute allowedRoleId={3}>
+                            <HRMSDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/lms/dashboard" element={
+                        <ProtectedRoute allowedRoleId={5}>
+                            <LMSDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/teacher/dashboard" element={
+                        <ProtectedRoute allowedRoleId={6}>
+                            <TeacherDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/student/dashboard" element={
+                        <ProtectedRoute allowedRoleId={7}>
+                            <StudentDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/parent/dashboard" element={
+                        <ProtectedRoute allowedRoleId={8}>
+                            <ParentDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/account-finance/dashboard" element={
+                        <ProtectedRoute allowedRoleId={9}>
+                            <AccountFinanceDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/administration/dashboard" element={
+                        <ProtectedRoute allowedRoleId={10}>
+                            <AdministrationDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/library/dashboard" element={
+                        <ProtectedRoute allowedRoleId={11}>
+                            <LibraryDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/transport/dashboard" element={
+                        <ProtectedRoute allowedRoleId={12}>
+                            <TransportDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/examination/dashboard" element={
+                        <ProtectedRoute allowedRoleId={13}>
+                            <ExaminationDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/inventory/dashboard" element={
+                        <ProtectedRoute allowedRoleId={14}>
+                            <InventoryDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/hostel/dashboard" element={
+                        <ProtectedRoute allowedRoleId={15}>
+                            <HostelDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/sports/dashboard" element={
+                        <ProtectedRoute allowedRoleId={17}>
+                            <SportsDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/events/dashboard" element={
+                        <ProtectedRoute allowedRoleId={18}>
+                            <EventsDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    <Route path="/maintenance/dashboard" element={
+                        <ProtectedRoute allowedRoleId={19}>
+                            <MaintenanceDashboard />
+                        </ProtectedRoute>
+                    } />
+
+                    {/* Default route */}
+                    <Route path="/" element={<Navigate to="/login" replace />} />
+
+                    {/* Unknown routes */}
+                    <Route path="*" element={<Navigate to="/login" replace />} />
+
+                </Routes>
+            </BrowserRouter>
+        </AuthProvider>
+    );
 }
 
-export default App
+export default App;

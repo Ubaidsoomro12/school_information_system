@@ -6,7 +6,9 @@
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed:owner": "node scripts/seedOwner.js",
+    "seed:roles": "node scripts/seedRoles.js"
   },
   "keywords": [],
   "author": "",

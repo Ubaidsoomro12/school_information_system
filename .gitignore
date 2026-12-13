@@ -1,23 +1,29 @@
-
 # Dependencies
 node_modules/
-client/node_modules/
-server/node_modules/
+*/node_modules/
 
-# Environment variables
+# Environment secrets
 .env
 .env.*
 !.env.example
+server/.env
+client/.env
 
-# Build files
+# Build outputs
 dist/
 build/
-coverage/
-
-# Logs
 *.log
 npm-debug.log*
 
-# Operating system
+# Password / credential files
+*.csv
+temp-passwords.csv
+portal-passwords.csv
+
+# OS files
 .DS_Store
 Thumbs.db
+
+# IDE
+.vscode/
+.idea/
