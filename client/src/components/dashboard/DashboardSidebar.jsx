@@ -1,10 +1,6 @@
 
 import { NavLink } from "react-router-dom";
-import {
-    GraduationCap,
-    ChevronLeft,
-    ChevronRight
-} from "lucide-react";
+import { GraduationCap } from "lucide-react";
 
 function DashboardSidebar({ config }) {
     return (
@@ -30,7 +26,6 @@ function DashboardSidebar({ config }) {
 
             {/* Navigation */}
             <nav className="sidebar-navigation">
-
                 <span className="sidebar-section-title">
                     MAIN MENU
                 </span>
@@ -50,12 +45,10 @@ function DashboardSidebar({ config }) {
                             }
                         >
                             <Icon size={19} />
-
                             <span>{item.title}</span>
                         </NavLink>
                     );
                 })}
-
             </nav>
 
             {/* Sidebar Footer */}

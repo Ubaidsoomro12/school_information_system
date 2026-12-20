@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const dashboardRoutes = {
     1: "/super-admin/dashboard",
@@ -41,7 +41,13 @@ const dashboardRoutes = {
 
 function Login() {
     const navigate = useNavigate();
-    const { setUser } = useAuth();
+
+    const {
+        user,
+        setUser,
+        loading: authLoading,
+        announceLogin
+    } = useAuth();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -49,10 +55,44 @@ function Login() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    // Redirect authenticated users to their own dashboard
+    useEffect(() => {
+        if (authLoading || !user) {
+            return;
+        }
+
+        const destination = dashboardRoutes[user.role?.roleId];
+
+        if (destination) {
+            navigate(destination, {
+                replace: true
+            });
+        }
+    }, [authLoading, user, navigate]);
+
+    // Handle login
     const handleLogin = async (e) => {
         e.preventDefault();
 
         setError("");
+
+        // Wait until the existing session check finishes
+        if (authLoading) {
+            return;
+        }
+
+        // Prevent account switching without logging out
+        if (user) {
+            const destination = dashboardRoutes[user.role?.roleId];
+
+            if (destination) {
+                navigate(destination, {
+                    replace: true
+                });
+            }
+
+            return;
+        }
 
         if (!email.trim() || !password) {
             setError("Please enter your email and password.");
@@ -67,26 +107,33 @@ function Login() {
                 password,
             });
 
-            const user = response.data.user;
+            const loggedInUser = response.data.user;
 
-            if (!response.data.success || !user) {
+            if (!response.data.success || !loggedInUser) {
                 setError("Unable to authenticate your account.");
                 return;
             }
 
-            const roleId = user.role?.roleId;
+            const roleId = loggedInUser.role?.roleId;
             const destination = dashboardRoutes[roleId];
 
             if (!destination) {
                 await api.post("/auth/logout");
-                setError("Your account role does not have an assigned dashboard.");
+
+                setError(
+                    "Your account role does not have an assigned dashboard."
+                );
+
                 return;
             }
 
-            // Update the shared authentication state.
-            setUser(user);
+            // Update shared authentication state
+            setUser(loggedInUser);
 
-            // Redirect to the correct role dashboard.
+            // Notify other browser tabs about successful login
+            announceLogin();
+
+            // Redirect to the correct role dashboard
             navigate(destination, {
                 replace: true,
             });
@@ -102,6 +149,15 @@ function Login() {
             setLoading(false);
         }
     };
+
+    // Prevent rendering the login form before checking the existing session
+    if (authLoading) {
+        return (
+            <div className="auth-loading">
+                <p>Verifying your secure session...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="login-page">
@@ -247,13 +303,17 @@ function Login() {
                                     onClick={() => setShowPassword(!showPassword)}
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
-                                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                                    {showPassword ? (
+                                        <EyeOff size={19} />
+                                    ) : (
+                                        <Eye size={19} />
+                                    )}
                                 </button>
                             </div>
                         </div>
 
                         {error && (
-                            <div className="login-error">
+                            <div className="login-error" role="alert">
                                 <AlertCircle size={18} />
                                 <span>{error}</span>
                             </div>
@@ -262,7 +322,7 @@ function Login() {
                         <button
                             type="submit"
                             className="login-submit"
-                            disabled={loading}
+                            disabled={loading || authLoading || Boolean(user)}
                         >
                             {loading ? (
                                 <>
@@ -281,7 +341,9 @@ function Login() {
 
                     <div className="login-security">
                         <ShieldCheck size={17} />
-                        <span>Your account is protected with secure authentication.</span>
+                        <span>
+                            Your account is protected with secure authentication.
+                        </span>
                     </div>
 
                     <div className="login-bottom">

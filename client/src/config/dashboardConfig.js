@@ -27,16 +27,15 @@ import {
     Receipt,
     BookMarked,
     Clock,
-    Heart,
     FileText,
     Truck,
     MapPin,
     ClipboardList,
     Activity,
-    Dumbbell,
     Megaphone,
     BriefcaseBusiness
 } from "lucide-react";
+
 
 export const dashboardConfig = {
     1: {

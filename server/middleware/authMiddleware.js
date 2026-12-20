@@ -1,5 +1,6 @@
 
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../models/User");
 
 // Verify user authentication
@@ -15,10 +16,32 @@ const protect = async (req, res, next) => {
             });
         }
 
+        // Require configured JWT secret
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is not configured.");
+
+            return res.status(500).json({
+                success: false,
+                message: "Authentication service is not configured."
+            });
+        }
+
         // Verify JWT signature and expiration
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        // Get the latest user information from MongoDB
+        // Validate JWT payload
+        if (
+            !decoded.id ||
+            !mongoose.Types.ObjectId.isValid(decoded.id) ||
+            !Number.isInteger(decoded.tokenVersion)
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid session. Please log in again."
+            });
+        }
+
+        // Get latest user information from MongoDB
         const user = await User.findById(decoded.id)
             .select("-password")
             .populate("role", "roleId name code status");
@@ -30,11 +53,30 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // Check current user status
-        if (user.status !== "ACTIVE") {
+        // Verify token version against database
+        if (decoded.tokenVersion !== user.tokenVersion) {
+            return res.status(401).json({
+                success: false,
+                message: "Your session has been revoked. Please log in again."
+            });
+        }
+
+        // Check current account status
+        if (
+            user.status !== "ACTIVE" ||
+            user.isActive !== true
+        ) {
             return res.status(403).json({
                 success: false,
                 message: "Your account is inactive or suspended."
+            });
+        }
+
+        // Check whether account is temporarily locked
+        if (user.isLocked()) {
+            return res.status(423).json({
+                success: false,
+                message: "Your account is temporarily locked."
             });
         }
 
@@ -54,7 +96,8 @@ const protect = async (req, res, next) => {
     } catch (error) {
         if (
             error.name === "JsonWebTokenError" ||
-            error.name === "TokenExpiredError"
+            error.name === "TokenExpiredError" ||
+            error.name === "NotBeforeError"
         ) {
             return res.status(401).json({
                 success: false,

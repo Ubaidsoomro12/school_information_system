@@ -3,10 +3,36 @@ import {
     Bell,
     Search,
     ChevronDown,
-    UserRound
+    UserRound,
+    LogOut
 } from "lucide-react";
 
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
+
 function DashboardHeader({ config }) {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const [logoutError, setLogoutError] = useState("");
+
+    // Logout the current account through the backend
+    const handleLogout = async () => {
+        setLogoutError("");
+
+        try {
+            await logout();
+
+            navigate("/login", { replace: true });
+        } catch (error) {
+            setLogoutError(
+                error.response?.data?.message ||
+                "Unable to log out. Please try again."
+            );
+        }
+    };
+
     return (
         <header className="dashboard-header">
 
@@ -45,7 +71,7 @@ function DashboardHeader({ config }) {
                     <span className="notification-dot"></span>
                 </button>
 
-                {/* User Profile */}
+                {/* Authenticated User Profile */}
                 <div className="header-profile">
 
                     <div className="profile-avatar">
@@ -53,13 +79,36 @@ function DashboardHeader({ config }) {
                     </div>
 
                     <div className="profile-information">
-                        <strong>{config.roleName}</strong>
-                        <span>System User</span>
+                        <strong>{user?.name || "User"}</strong>
+                        <span>
+                            {user?.role?.name || config.roleName}
+                        </span>
                     </div>
 
-                    <ChevronDown size={16} className="profile-chevron" />
+                    <ChevronDown
+                        size={16}
+                        className="profile-chevron"
+                    />
 
                 </div>
+
+                {/* Logout */}
+                <button
+                    type="button"
+                    className="header-icon-button header-logout-button"
+                    onClick={handleLogout}
+                    aria-label="Logout"
+                    title="Logout"
+                >
+                    <LogOut size={19} />
+                </button>
+
+                {/* Logout Error */}
+                {logoutError && (
+                    <span className="logout-error" role="alert">
+                        {logoutError}
+                    </span>
+                )}
 
             </div>
 

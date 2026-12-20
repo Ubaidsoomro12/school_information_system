@@ -1,6 +1,4 @@
 
-import { useNavigate } from "react-router-dom";
-
 import {
     Users,
     BookOpen,
@@ -16,7 +14,7 @@ import DashboardLayout from "./DashboardLayout";
 import DashboardStats from "./DashboardStats";
 import DashboardCard from "./DashboardCard";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import dashboardConfigs from "../../config/dashboardConfig";
 
 const defaultStats = [
@@ -80,7 +78,6 @@ const defaultModules = [
 ];
 
 function RoleDashboard({ roleId }) {
-    const navigate = useNavigate();
     const { user } = useAuth();
 
     const dashboardConfig = dashboardConfigs[roleId];

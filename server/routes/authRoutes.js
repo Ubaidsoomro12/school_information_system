@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -11,13 +12,13 @@ const {
     protect
 } = require("../middleware/authMiddleware");
 
-// Login
+// Public login
 router.post("/login", login);
 
 // Get currently authenticated user
 router.get("/me", protect, getMe);
 
-// Logout
+// Authenticated logout
 router.post("/logout", protect, logout);
 
 module.exports = router;
