@@ -4,8 +4,8 @@ import {
     BookOpen,
     ClipboardCheck,
     CalendarDays,
-    FileText,
     BarChart3,
+    FileText,
     Settings,
     Bell
 } from "lucide-react";
@@ -14,14 +14,13 @@ import DashboardLayout from "./DashboardLayout";
 import DashboardStats from "./DashboardStats";
 import DashboardCard from "./DashboardCard";
 
-import { useAuth } from "../../context/useAuth";
 import dashboardConfigs from "../../config/dashboardConfig";
 
 const defaultStats = [
     {
         title: "Total Records",
         value: "0",
-        description: "Records available",
+        description: "Available records",
         icon: Users
     },
     {
@@ -33,7 +32,7 @@ const defaultStats = [
     {
         title: "Activities",
         value: "0",
-        description: "Activities recorded",
+        description: "Recorded activities",
         icon: CalendarDays
     },
     {
@@ -78,39 +77,27 @@ const defaultModules = [
 ];
 
 function RoleDashboard({ roleId }) {
-    const { user } = useAuth();
 
-    const dashboardConfig = dashboardConfigs[roleId];
+    const config = dashboardConfigs[roleId];
 
-    if (!dashboardConfig) {
+    if (!config) {
         return <p>Dashboard configuration not found.</p>;
     }
 
     return (
-        <DashboardLayout config={dashboardConfig}>
+        <DashboardLayout config={config}>
 
-            <section className="dashboard-section">
-                <h2>
-                    Welcome, {user?.name || dashboardConfig.roleName}
-                </h2>
+            {/* Dashboard Statistics */}
+            <DashboardStats stats={defaultStats} />
 
-                <p>{dashboardConfig.welcomeMessage}</p>
-            </section>
-
-            <section className="dashboard-section">
-                <DashboardStats stats={defaultStats} />
-            </section>
-
+            {/* Role Management Modules */}
             <section className="dashboard-section">
 
-                <div className="dashboard-section-heading">
-                    <div>
-                        <h2>Portal Modules</h2>
-                        <p>Access the tools available in your portal.</p>
-                    </div>
+                <div className="dashboard-section-header">
+                    <h2>{config.roleName} Management</h2>
                 </div>
 
-                <div className="dashboard-modules-grid">
+                <div className="dashboard-section-grid">
 
                     {defaultModules.map((module, index) => (
                         <DashboardCard

@@ -3,107 +3,99 @@ import {
     Users,
     GraduationCap,
     ClipboardCheck,
-    Wallet,
-    LogOut
+    Wallet
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+
+import DashboardLayout from "../components/dashboard/DashboardLayout";
+import DashboardStats from "../components/dashboard/DashboardStats";
+import DashboardCard from "../components/dashboard/DashboardCard";
+
+import { dashboardConfig } from "../config/dashboardConfig";
 
 function AdminDashboard() {
-    const navigate = useNavigate();
 
-    const handleLogout = () => {
-        navigate("/login", { replace: true });
-    };
+    const config = dashboardConfig[2];
+
+    const stats = [
+        {
+            title: "Total Students",
+            value: "0",
+            description: "Registered students",
+            icon: GraduationCap
+        },
+        {
+            title: "Total Teachers",
+            value: "0",
+            description: "Registered teachers",
+            icon: Users
+        },
+        {
+            title: "Attendance",
+            value: "0",
+            description: "Attendance records",
+            icon: ClipboardCheck
+        },
+        {
+            title: "Fee Collection",
+            value: "0",
+            description: "Collected fees",
+            icon: Wallet
+        }
+    ];
+
+    const modules = [
+        {
+            title: "Student Management",
+            description: "Manage student records and information.",
+            icon: GraduationCap
+        },
+        {
+            title: "Teacher Management",
+            description: "Manage teachers and their information.",
+            icon: Users
+        },
+        {
+            title: "Attendance Management",
+            description: "Monitor daily school attendance.",
+            icon: ClipboardCheck
+        },
+        {
+            title: "Fees & Finance",
+            description: "Manage school fees and financial records.",
+            icon: Wallet
+        }
+    ];
 
     return (
-        <div style={{ minHeight: "100vh", background: "#f4f7fb" }}>
+        <DashboardLayout config={config}>
 
-            <header style={{
-                background: "#1e40af",
-                color: "#fff",
-                padding: "20px 35px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center"
-            }}>
-                <div>
-                    <h2 style={{ margin: 0 }}>Modern School</h2>
-                    <small>School Admin Portal</small>
+            {/* Dashboard Statistics */}
+            <DashboardStats stats={stats} />
+
+            {/* Admin Management Modules */}
+            <section className="dashboard-section">
+
+                <div className="dashboard-section-header">
+                    <h2>School Management</h2>
                 </div>
 
-                <button onClick={handleLogout} style={buttonStyle}>
-                    <LogOut size={17} /> Logout
-                </button>
-            </header>
+                <div className="dashboard-section-grid">
 
-            <main style={{ padding: "35px" }}>
-                <h1>Admin Dashboard</h1>
-                <p>Welcome to the school administration portal.</p>
+                    {modules.map((module, index) => (
+                        <DashboardCard
+                            key={index}
+                            icon={module.icon}
+                            title={module.title}
+                            description={module.description}
+                        />
+                    ))}
 
-                <div style={gridStyle}>
-                    <DashboardCard
-                        icon={<Users />}
-                        title="Students"
-                        description="Manage student records and information."
-                    />
-
-                    <DashboardCard
-                        icon={<GraduationCap />}
-                        title="Teachers"
-                        description="Manage teachers and staff information."
-                    />
-
-                    <DashboardCard
-                        icon={<ClipboardCheck />}
-                        title="Attendance"
-                        description="Monitor daily school attendance."
-                    />
-
-                    <DashboardCard
-                        icon={<Wallet />}
-                        title="Fees & Finance"
-                        description="Manage school fees and financial records."
-                    />
                 </div>
-            </main>
-        </div>
+
+            </section>
+
+        </DashboardLayout>
     );
 }
-
-function DashboardCard({ icon, title, description }) {
-    return (
-        <div style={cardStyle}>
-            {icon}
-            <h3>{title}</h3>
-            <p>{description}</p>
-        </div>
-    );
-}
-
-const gridStyle = {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "20px",
-    marginTop: "30px"
-};
-
-const cardStyle = {
-    background: "#fff",
-    padding: "25px",
-    borderRadius: "12px",
-    boxShadow: "0 3px 15px rgba(0,0,0,0.05)"
-};
-
-const buttonStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    padding: "10px 16px",
-    background: "#fff",
-    color: "#1e40af",
-    border: "none",
-    borderRadius: "7px",
-    cursor: "pointer"
-};
 
 export default AdminDashboard;
