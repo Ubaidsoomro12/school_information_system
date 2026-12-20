@@ -1,10 +1,5 @@
 
-import {
-    BrowserRouter,
-    Routes,
-    Route,
-    Navigate
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -12,7 +7,11 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Login from "./auth/login.jsx";
 
 import SuperAdminDashboard from "./pages/SuperAdminDashboard.jsx";
+import SchoolManagement from "./pages/super_admin/SchoolManagement.jsx";
+
 import AdminDashboard from "./pages/AdminDashboard.jsx";
+import PeopleManagement from "./pages/admin/PeopleManagement.jsx";
+
 import HRMSDashboard from "./pages/HRMSDashboard.jsx";
 import LMSDashboard from "./pages/LMSDashboard.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
@@ -29,6 +28,8 @@ import SportsDashboard from "./pages/SportsDashboard.jsx";
 import EventsDashboard from "./pages/EventsDashboard.jsx";
 import MaintenanceDashboard from "./pages/MaintenanceDashboard.jsx";
 
+import UserProfile from "./components/dashboard/userprofile.jsx";
+
 import "./App.css";
 
 function App() {
@@ -42,113 +43,235 @@ function App() {
 
                     {/* Role-protected dashboards */}
 
-                    <Route path="/super-admin/dashboard" element={
-                        <ProtectedRoute allowedRoleId={1}>
-                            <SuperAdminDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Super Admin Portal */}
+                    <Route
+                        path="/super-admin/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={1}>
+                                <SuperAdminDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/admin/dashboard" element={
-                        <ProtectedRoute allowedRoleId={2}>
-                            <AdminDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Super Admin School Management */}
+                    <Route
+                        path="/super-admin/school-management"
+                        element={
+                            <ProtectedRoute allowedRoleId={1}>
+                                <SchoolManagement />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/hrms/dashboard" element={
-                        <ProtectedRoute allowedRoleId={3}>
-                            <HRMSDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Admin Portal */}
+                    <Route
+                        path="/admin/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={2}>
+                                <AdminDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/lms/dashboard" element={
-                        <ProtectedRoute allowedRoleId={5}>
-                            <LMSDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Admin People Management */}
+                    <Route
+                        path="/admin/students"
+                        element={
+                            <ProtectedRoute allowedRoleId={2}>
+                                <PeopleManagement kindKey="students" />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/teacher/dashboard" element={
-                        <ProtectedRoute allowedRoleId={6}>
-                            <TeacherDashboard />
-                        </ProtectedRoute>
-                    } />
+                    <Route
+                        path="/admin/teachers"
+                        element={
+                            <ProtectedRoute allowedRoleId={2}>
+                                <PeopleManagement kindKey="teachers" />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/student/dashboard" element={
-                        <ProtectedRoute allowedRoleId={7}>
-                            <StudentDashboard />
-                        </ProtectedRoute>
-                    } />
+                    <Route
+                        path="/admin/staff"
+                        element={
+                            <ProtectedRoute allowedRoleId={2}>
+                                <PeopleManagement kindKey="staff" />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/parent/dashboard" element={
-                        <ProtectedRoute allowedRoleId={8}>
-                            <ParentDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* HRMS Portal */}
+                    <Route
+                        path="/hrms/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={3}>
+                                <HRMSDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/account-finance/dashboard" element={
-                        <ProtectedRoute allowedRoleId={9}>
-                            <AccountFinanceDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* LMS Portal */}
+                    <Route
+                        path="/lms/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={5}>
+                                <LMSDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/administration/dashboard" element={
-                        <ProtectedRoute allowedRoleId={10}>
-                            <AdministrationDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Teacher Portal */}
+                    <Route
+                        path="/teacher/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={6}>
+                                <TeacherDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/library/dashboard" element={
-                        <ProtectedRoute allowedRoleId={11}>
-                            <LibraryDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Student Portal */}
+                    <Route
+                        path="/student/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={7}>
+                                <StudentDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/transport/dashboard" element={
-                        <ProtectedRoute allowedRoleId={12}>
-                            <TransportDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Parent Portal */}
+                    <Route
+                        path="/parent/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={8}>
+                                <ParentDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/examination/dashboard" element={
-                        <ProtectedRoute allowedRoleId={13}>
-                            <ExaminationDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Account & Finance Portal */}
+                    <Route
+                        path="/account-finance/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={9}>
+                                <AccountFinanceDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/inventory/dashboard" element={
-                        <ProtectedRoute allowedRoleId={14}>
-                            <InventoryDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Administration Portal */}
+                    <Route
+                        path="/administration/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={10}>
+                                <AdministrationDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/hostel/dashboard" element={
-                        <ProtectedRoute allowedRoleId={15}>
-                            <HostelDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Library Portal */}
+                    <Route
+                        path="/library/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={11}>
+                                <LibraryDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/sports/dashboard" element={
-                        <ProtectedRoute allowedRoleId={17}>
-                            <SportsDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Transport Portal */}
+                    <Route
+                        path="/transport/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={12}>
+                                <TransportDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/events/dashboard" element={
-                        <ProtectedRoute allowedRoleId={18}>
-                            <EventsDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Examination Portal */}
+                    <Route
+                        path="/examination/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={13}>
+                                <ExaminationDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    <Route path="/maintenance/dashboard" element={
-                        <ProtectedRoute allowedRoleId={19}>
-                            <MaintenanceDashboard />
-                        </ProtectedRoute>
-                    } />
+                    {/* Inventory Portal */}
+                    <Route
+                        path="/inventory/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={14}>
+                                <InventoryDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Hostel Portal */}
+                    <Route
+                        path="/hostel/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={15}>
+                                <HostelDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Sports Portal */}
+                    <Route
+                        path="/sports/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={17}>
+                                <SportsDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Events Portal */}
+                    <Route
+                        path="/events/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={18}>
+                                <EventsDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Maintenance Portal */}
+                    <Route
+                        path="/maintenance/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoleId={19}>
+                                <MaintenanceDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Shared Profile Page - Available to Every Authenticated Role */}
+                    <Route
+                        path="/profile"
+                        element={
+                            <ProtectedRoute>
+                                <UserProfile />
+                            </ProtectedRoute>
+                        }
+                    />
 
                     {/* Default route */}
-                    <Route path="/" element={<Navigate to="/login" replace />} />
+                    <Route
+                        path="/"
+                        element={<Navigate to="/login" replace />}
+                    />
 
                     {/* Unknown routes */}
-                    <Route path="*" element={<Navigate to="/login" replace />} />
+                    <Route
+                        path="*"
+                        element={<Navigate to="/login" replace />}
+                    />
 
                 </Routes>
             </BrowserRouter>

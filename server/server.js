@@ -8,6 +8,8 @@ const { rateLimit } = require("express-rate-limit");
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const schoolRoutes = require("./routes/schoolRoutes");
+const adminPeopleRoutes = require("./routes/adminPeopleRoutes");
 
 const app = express();
 
@@ -47,6 +49,12 @@ app.get("/", (req, res) => {
 // Authentication routes
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth", authRoutes);
+
+// School management routes
+app.use("/api/schools", schoolRoutes);
+
+// Admin people management routes (teachers, students, staff)
+app.use("/api/admin/people", adminPeopleRoutes);
 
 // Start server
 const PORT = process.env.PORT || 5000;

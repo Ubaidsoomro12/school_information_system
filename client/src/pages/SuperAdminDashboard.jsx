@@ -1,4 +1,3 @@
-
 import {
     Users,
     GraduationCap,
@@ -58,19 +57,14 @@ function SuperAdminDashboard() {
     // Super Admin management modules
     const modules = [
         {
-            title: "User Management",
-            description: "Create, update and manage system users and their access.",
-            icon: Users
+            title: "School Management",
+            description: "Create and manage school branches and their admins.",
+            icon: GraduationCap
         },
         {
             title: "Role Management",
             description: "Manage user roles and role-based permissions.",
             icon: ShieldCheck
-        },
-        {
-            title: "School Management",
-            description: "Manage school information and administrative settings.",
-            icon: GraduationCap
         },
         {
             title: "Module Management",
@@ -122,4 +116,3 @@ function SuperAdminDashboard() {
 }
 
 export default SuperAdminDashboard;
-    

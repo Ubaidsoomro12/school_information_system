@@ -175,6 +175,222 @@ exports.getMe = async (req, res) => {
   }
 };
 
+// UPDATE LOGGED-IN USER'S OWN PROFILE
+exports.updateProfile = async (req, res) => {
+  try {
+    const { name, email } = req.body;
+
+    // Validate required fields
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      !name.trim() ||
+      !email.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Name and email are required.",
+      });
+    }
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    // Validate name length
+    if (normalizedName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Name cannot exceed 100 characters.",
+      });
+    }
+
+    // Find only the authenticated user's record
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    // Check whether the email has changed
+    const emailChanged = user.email !== normalizedEmail;
+
+    // Update permitted personal information only
+    user.name = normalizedName;
+    user.email = normalizedEmail;
+
+    // Require email verification if the email changes
+    if (emailChanged) {
+      user.isEmailVerified = false;
+    }
+
+    await user.save();
+
+    // Populate role for the response
+    await user.populate("role", "name roleId code status");
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      user: getPublicUser(user),
+    });
+
+  } catch (error) {
+    console.error("UPDATE PROFILE ERROR:", error);
+
+    // Handle duplicate email
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "This email address is already registered.",
+      });
+    }
+
+    // Handle validation errors
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update profile.",
+    });
+  }
+};
+
+// CHANGE LOGGED-IN USER'S PASSWORD
+exports.changePassword = async (req, res) => {
+  try {
+    const {
+      currentPassword,
+      newPassword,
+      confirmPassword
+    } = req.body;
+
+    // Validate required fields
+    if (
+      typeof currentPassword !== "string" ||
+      typeof newPassword !== "string" ||
+      typeof confirmPassword !== "string" ||
+      !currentPassword ||
+      !newPassword ||
+      !confirmPassword
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "All password fields are required."
+      });
+    }
+
+    // Enforce minimum password length
+    if (newPassword.length < 12) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must contain at least 12 characters."
+      });
+    }
+
+    // Strong password validation
+    const strongPassword =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{12,}$/;
+
+    if (!strongPassword.test(newPassword)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Password must contain uppercase, lowercase, number, special character, and at least 12 characters without spaces."
+      });
+    }
+
+    // Confirm password
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password and confirm password do not match."
+      });
+    }
+
+    // Find only the authenticated user's record
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found."
+      });
+    }
+
+    // Verify current password
+    const passwordMatches = await user.comparePassword(currentPassword);
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        success: false,
+        message: "Your current password is incorrect."
+      });
+    }
+
+    // Prevent reusing the current password
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from your current password."
+      });
+    }
+
+    // Update password and invalidate existing sessions
+    user.password = newPassword;
+    user.passwordChangedAt = new Date();
+    user.isFirstLogin = false;
+    user.tokenVersion += 1;
+
+    // Reset login security counters
+    user.failedAttempts = 0;
+    user.lockUntil = null;
+
+    // Existing pre-save hook hashes the new password
+    await user.save();
+
+    // Remove the old authentication cookie
+    res.clearCookie(COOKIE_NAME, getCookieOptions());
+
+    return res.status(200).json({
+      success: true,
+      message: "Password changed successfully. Please log in again."
+    });
+
+  } catch (error) {
+    console.error("CHANGE PASSWORD ERROR:", error);
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to change password. Please try again."
+    });
+  }
+};
+
 // LOGOUT
 exports.logout = async (req, res) => {
   try {

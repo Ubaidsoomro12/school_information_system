@@ -5,7 +5,7 @@ import { useAuth } from "../../context/useAuth";
 function ProtectedRoute({ allowedRoleId, children }) {
     const { user, loading } = useAuth();
 
-    // Wait until the backend session check finishes
+    // Wait for backend authentication
     if (loading) {
         return (
             <div className="auth-loading">
@@ -14,13 +14,16 @@ function ProtectedRoute({ allowedRoleId, children }) {
         );
     }
 
-    // User must be logged in
+    // Authentication is required for every protected page
     if (!user) {
         return <Navigate to="/login" replace />;
     }
 
-    // Check actual role from MongoDB
-    if (user.role?.roleId !== allowedRoleId) {
+    // Enforce role restrictions only when a role ID is specified
+    if (
+        allowedRoleId !== undefined &&
+        user.role?.roleId !== allowedRoleId
+    ) {
         return <Navigate to="/login" replace />;
     }
 

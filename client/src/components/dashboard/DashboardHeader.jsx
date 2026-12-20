@@ -4,7 +4,9 @@ import {
     Search,
     ChevronDown,
     UserRound,
-    LogOut
+    LogOut,
+    UserCircle,
+    Mail
 } from "lucide-react";
 
 import { useState } from "react";
@@ -16,14 +18,26 @@ function DashboardHeader({ config }) {
     const navigate = useNavigate();
 
     const [logoutError, setLogoutError] = useState("");
+    const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+
+    // Open or close profile dropdown
+    const handleProfileDropdown = () => {
+        setProfileDropdownOpen((previous) => !previous);
+    };
+
+    // Navigate to the authenticated user's profile
+    const handleViewProfile = () => {
+        setProfileDropdownOpen(false);
+        navigate("/profile");
+    };
 
     // Logout the current account through the backend
     const handleLogout = async () => {
         setLogoutError("");
+        setProfileDropdownOpen(false);
 
         try {
             await logout();
-
             navigate("/login", { replace: true });
         } catch (error) {
             setLogoutError(
@@ -71,24 +85,69 @@ function DashboardHeader({ config }) {
                     <span className="notification-dot"></span>
                 </button>
 
-                {/* Authenticated User Profile */}
-                <div className="header-profile">
+                {/* Authenticated User Profile Dropdown */}
+                <div className="header-profile-container">
 
-                    <div className="profile-avatar">
-                        <UserRound size={20} />
-                    </div>
+                    <button
+                        type="button"
+                        className="header-profile"
+                        onClick={handleProfileDropdown}
+                        aria-expanded={profileDropdownOpen}
+                        aria-haspopup="true"
+                        aria-label="Open user profile menu"
+                    >
+                        <div className="profile-avatar">
+                            <UserRound size={20} />
+                        </div>
 
-                    <div className="profile-information">
-                        <strong>{user?.name || "User"}</strong>
-                        <span>
-                            {user?.role?.name || config.roleName}
-                        </span>
-                    </div>
+                        <div className="profile-information">
+                            <strong>{user?.name || "User"}</strong>
 
-                    <ChevronDown
-                        size={16}
-                        className="profile-chevron"
-                    />
+                            <span>
+                                {user?.role?.name || config.roleName}
+                            </span>
+                        </div>
+
+                        <ChevronDown
+                            size={16}
+                            className="profile-chevron"
+                        />
+                    </button>
+
+                    {/* Dropdown Menu */}
+                    {profileDropdownOpen && (
+                        <div className="profile-dropdown">
+
+                            <div className="profile-dropdown-header">
+
+                                <strong>
+                                    {user?.name || "User"}
+                                </strong>
+
+                                <span>
+                                    {user?.role?.name || config.roleName}
+                                </span>
+
+                                <small>
+                                    <Mail size={13} />
+                                    {user?.email || "No email available"}
+                                </small>
+
+                            </div>
+
+                            <div className="profile-dropdown-divider"></div>
+
+                            <button
+                                type="button"
+                                className="profile-dropdown-item"
+                                onClick={handleViewProfile}
+                            >
+                                <UserCircle size={17} />
+                                <span>View Profile</span>
+                            </button>
+
+                        </div>
+                    )}
 
                 </div>
 

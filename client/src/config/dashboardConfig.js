@@ -1,4 +1,3 @@
-
 import {
     LayoutDashboard,
     Users,
@@ -48,7 +47,7 @@ export const dashboardConfig = {
         themeColor: "#205b96",
         navigation: [
             { title: "Overview", path: "/super-admin/dashboard", icon: LayoutDashboard },
-            { title: "User Management", path: "/super-admin/users", icon: Users },
+            { title: "School Management", path: "/super-admin/school-management", icon: Building2 },
             { title: "Role Management", path: "/super-admin/roles", icon: ShieldCheck },
             { title: "School Settings", path: "/super-admin/settings", icon: Building2 },
             { title: "System Modules", path: "/super-admin/modules", icon: BookOpen },

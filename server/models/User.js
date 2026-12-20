@@ -1,7 +1,7 @@
-
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 require("./Role");
+require("./School");
 
 const userSchema = new mongoose.Schema(
     {
@@ -97,7 +97,13 @@ const userSchema = new mongoose.Schema(
                 type: mongoose.Schema.Types.ObjectId,
                 ref: "Branch"
             }
-        ]
+        ],
+
+        school: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "School",
+            default: null
+        }
     },
     {
         timestamps: true,
@@ -128,3 +134,4 @@ userSchema.methods.isLocked = function () {
 const User = mongoose.model("User", userSchema);
 
 module.exports = User;
+
