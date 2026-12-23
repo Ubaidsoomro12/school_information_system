@@ -1,7 +1,7 @@
 /* School Management — Super Admin */
 
 .sm-page {
-    padding: 24px 28px 40px;
+    /* padding: 24px 28px 40px; */
     color: #0f172a;
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
@@ -557,9 +557,9 @@
 }
 
 @media (max-width: 640px) {
-    .sm-page {
+    /* .sm-page {
         padding: 18px;
-    }
+    } */
 
     .sm-header-actions {
         width: 100%;

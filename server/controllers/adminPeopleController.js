@@ -49,7 +49,7 @@ async function generateNextCode(Model, kind, roleId = null) {
     if (kind === "staff" && roleId) {
         prefix = ROLE_PREFIX[roleId] || "STF";
     }
-    const field = "employeeCode";
+    const field = kind === "student" ? "admissionNumber" : "employeeCode";
 
     const docs = await Model.find(
         { [field]: { $regex: `^${prefix}-\\d+$` } },
@@ -349,6 +349,7 @@ exports.createPerson = async (req, res) => {
         createdUser = await User.create({
             name: String(fullName).trim(),
             email: normalizedEmail,
+            phone: String(body.phone || "").trim(),
             password,
             role: roleDoc._id,
             school: school._id,
@@ -374,6 +375,7 @@ exports.createPerson = async (req, res) => {
             data.guardianPhone = String(body.guardianPhone || "").trim();
             data.className = String(body.className || "").trim();
             data.section = String(body.section || "").trim();
+            delete data.employeeCode;
         } else if (kind === "teacher") {
             data.qualification = String(body.qualification || "").trim();
             data.specialization = String(body.specialization || "").trim();
@@ -406,9 +408,12 @@ exports.createPerson = async (req, res) => {
         }
 
         if (err.code === 11000) {
+            const key = err.keyPattern ? Object.keys(err.keyPattern).join(", ") : "unknown";
+            const value = err.keyValue ? Object.values(err.keyValue).join(", ") : "";
+            console.error("DUP KEY:", { key, value, msg: err.message });
             return res.status(409).json({
                 success: false,
-                message: "Duplicate code or email"
+                message: `Duplicate ${key}${value ? `: ${value}` : ""}`
             });
         }
         return res.status(err.statusCode || 500).json({
@@ -514,6 +519,9 @@ exports.updatePerson = async (req, res) => {
                         }).lean();
                         if (!emailTaken) linkedUser.email = doc.email;
                     }
+                    if (body.phone !== undefined) {
+                        linkedUser.phone = String(body.phone || "").trim();
+                    }
                     linkedUser.status =
                         doc.status === "INACTIVE" ? "INACTIVE" : "ACTIVE";
                     linkedUser.isActive = doc.status !== "INACTIVE";
@@ -598,6 +606,9 @@ exports.updatePerson = async (req, res) => {
                     }).lean();
                     if (!emailTaken) linkedUser.email = doc.email;
                 }
+                if (body.phone !== undefined) {
+                    linkedUser.phone = String(body.phone || "").trim();
+                }
                 linkedUser.status =
                     doc.status === "INACTIVE" ? "INACTIVE" : "ACTIVE";
                 linkedUser.isActive = doc.status !== "INACTIVE";
@@ -616,9 +627,11 @@ exports.updatePerson = async (req, res) => {
     } catch (err) {
         console.error("updatePerson error:", err);
         if (err.code === 11000) {
+            const key = err.keyPattern ? Object.keys(err.keyPattern).join(", ") : "unknown";
+            const value = err.keyValue ? Object.values(err.keyValue).join(", ") : "";
             return res.status(409).json({
                 success: false,
-                message: "Duplicate code or email"
+                message: `Duplicate ${key}${value ? `: ${value}` : ""}`
             });
         }
         return res.status(err.statusCode || 500).json({

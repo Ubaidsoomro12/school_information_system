@@ -21,6 +21,20 @@ const userSchema = new mongoose.Schema(
             maxlength: 254
         },
 
+        phone: {
+            type: String,
+            trim: true,
+            maxlength: 30,
+            default: ""
+        },
+
+        profilePicture: {
+            type: String,
+            trim: true,
+            maxlength: 200,
+            default: ""
+        },
+
         password: {
             type: String,
             required: [true, "Password is required"],
@@ -50,7 +64,6 @@ const userSchema = new mongoose.Schema(
             default: false
         },
 
-        // Login security
         failedAttempts: {
             type: Number,
             default: 0,
@@ -67,7 +80,6 @@ const userSchema = new mongoose.Schema(
             default: null
         },
 
-        // First login and password management
         isFirstLogin: {
             type: Boolean,
             default: false
@@ -78,14 +90,12 @@ const userSchema = new mongoose.Schema(
             default: null
         },
 
-        // Increment this to invalidate existing JWT sessions
         tokenVersion: {
             type: Number,
             default: 0,
             min: 0
         },
 
-        // Branch-level access
         branchAccess: {
             type: String,
             enum: ["ALL", "ASSIGNED"],
@@ -111,22 +121,18 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-// Hash password only when it is newly created or modified
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) {
         return;
     }
-
     const salt = await bcrypt.genSalt(12);
     this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare entered password with stored bcrypt hash
 userSchema.methods.comparePassword = async function (enteredPassword) {
     return bcrypt.compare(enteredPassword, this.password);
 };
 
-// Check whether the account is temporarily locked
 userSchema.methods.isLocked = function () {
     return Boolean(this.lockUntil && this.lockUntil > new Date());
 };
@@ -134,4 +140,3 @@ userSchema.methods.isLocked = function () {
 const User = mongoose.model("User", userSchema);
 
 module.exports = User;
-

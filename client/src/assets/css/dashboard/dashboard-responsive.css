@@ -21,7 +21,7 @@
     }
 
     .dashboard-content {
-        padding: 26px 24px;
+        padding: 0px 24px;
     }
 
     .dashboard-header {
@@ -57,7 +57,7 @@
     }
 
     .dashboard-content {
-        padding: 24px 18px;
+        padding: 0px 18px;
     }
 
     .dashboard-welcome h1 {
@@ -99,8 +99,8 @@
     }
 
     .sidebar-brand-icon {
-        width: 39px;
-        height: 39px;
+        width: 80px;
+        height: 60px;
         min-width: 39px;
     }
 
@@ -197,7 +197,7 @@
     }
 
     .dashboard-content {
-        padding: 22px 15px;
+        padding: 0px 15px;
     }
 
     .dashboard-welcome {
@@ -275,7 +275,7 @@
     }
 
     .dashboard-content {
-        padding: 18px 11px;
+        padding: 0px 11px;
     }
 
     .dashboard-stats-grid {

@@ -1,4 +1,3 @@
-
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const User = require("../models/User");
@@ -12,6 +11,7 @@ const protect = async (req, res, next) => {
         if (!token) {
             return res.status(401).json({
                 success: false,
+                code: "NO_TOKEN",
                 message: "Authentication required. Please log in."
             });
         }
@@ -27,7 +27,23 @@ const protect = async (req, res, next) => {
         }
 
         // Verify JWT signature and expiration
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (jwtErr) {
+            if (jwtErr.name === "TokenExpiredError") {
+                return res.status(401).json({
+                    success: false,
+                    code: "TOKEN_EXPIRED",
+                    message: "Your session has expired. Please log in again."
+                });
+            }
+            return res.status(401).json({
+                success: false,
+                code: "TOKEN_INVALID",
+                message: "Invalid session. Please log in again."
+            });
+        }
 
         // Validate JWT payload
         if (
@@ -37,6 +53,7 @@ const protect = async (req, res, next) => {
         ) {
             return res.status(401).json({
                 success: false,
+                code: "TOKEN_INVALID",
                 message: "Invalid session. Please log in again."
             });
         }
@@ -49,6 +66,7 @@ const protect = async (req, res, next) => {
         if (!user) {
             return res.status(401).json({
                 success: false,
+                code: "USER_NOT_FOUND",
                 message: "User account not found. Please log in again."
             });
         }
@@ -57,6 +75,7 @@ const protect = async (req, res, next) => {
         if (decoded.tokenVersion !== user.tokenVersion) {
             return res.status(401).json({
                 success: false,
+                code: "TOKEN_REVOKED",
                 message: "Your session has been revoked. Please log in again."
             });
         }
@@ -68,6 +87,7 @@ const protect = async (req, res, next) => {
         ) {
             return res.status(403).json({
                 success: false,
+                code: "ACCOUNT_INACTIVE",
                 message: "Your account is inactive or suspended."
             });
         }
@@ -76,6 +96,7 @@ const protect = async (req, res, next) => {
         if (user.isLocked()) {
             return res.status(423).json({
                 success: false,
+                code: "ACCOUNT_LOCKED",
                 message: "Your account is temporarily locked."
             });
         }
@@ -84,6 +105,7 @@ const protect = async (req, res, next) => {
         if (!user.role || user.role.status !== "ACTIVE") {
             return res.status(403).json({
                 success: false,
+                code: "ROLE_INACTIVE",
                 message: "Your assigned role is unavailable."
             });
         }
@@ -94,17 +116,6 @@ const protect = async (req, res, next) => {
         next();
 
     } catch (error) {
-        if (
-            error.name === "JsonWebTokenError" ||
-            error.name === "TokenExpiredError" ||
-            error.name === "NotBeforeError"
-        ) {
-            return res.status(401).json({
-                success: false,
-                message: "Your session is invalid or expired. Please log in again."
-            });
-        }
-
         console.error("Authentication Middleware Error:", error);
 
         return res.status(500).json({
@@ -122,6 +133,7 @@ const authorize = (...allowedRoleIds) => {
         if (!req.user || !req.user.role) {
             return res.status(401).json({
                 success: false,
+                code: "NO_TOKEN",
                 message: "Authentication required."
             });
         }

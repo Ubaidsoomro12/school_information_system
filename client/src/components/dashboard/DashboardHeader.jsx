@@ -1,4 +1,3 @@
-
 import {
     Bell,
     Search,
@@ -12,6 +11,55 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import api from "../../services/api";
+
+// ─────────────────────────────────────────────
+// Resolve API base (same logic as userprofile.jsx)
+// ─────────────────────────────────────────────
+function getApiBase() {
+    const configured = api?.defaults?.baseURL;
+    if (configured && /^https?:\/\//i.test(configured)) {
+        return String(configured).replace(/\/api\/?$/, "").replace(/\/$/, "");
+    }
+    const origin = window.location.origin;
+    if (/:(5173|3000)$/.test(window.location.host)) {
+        return window.location.protocol + "//" + window.location.hostname + ":5000";
+    }
+    return origin;
+}
+
+function profilePicUrl(filename) {
+    if (!filename) return "";
+    if (/^https?:\/\//i.test(filename)) return filename;
+    const base = getApiBase();
+    if (filename.startsWith("/uploads/")) return `${base}${filename}`;
+    return `${base}/uploads/user_profiles/${filename}`;
+}
+
+// Reusable avatar — shows profile picture when available, otherwise UserRound
+function UserAvatar({ user, size = 20 }) {
+    const [failed, setFailed] = useState(false);
+    const src = user?.profilePicture ? profilePicUrl(user.profilePicture) : "";
+
+    if (!src || failed) {
+        return <UserRound size={size} />;
+    }
+
+    return (
+        <img
+            src={src}
+            alt={user?.name || "User"}
+            onError={() => setFailed(true)}
+            style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                borderRadius: "50%",
+                display: "block"
+            }}
+        />
+    );
+}
 
 function DashboardHeader({ config }) {
     const { user, logout } = useAuth();
@@ -97,7 +145,7 @@ function DashboardHeader({ config }) {
                         aria-label="Open user profile menu"
                     >
                         <div className="profile-avatar">
-                            <UserRound size={20} />
+                            <UserAvatar user={user} size={20} />
                         </div>
 
                         <div className="profile-information">
@@ -119,20 +167,9 @@ function DashboardHeader({ config }) {
                         <div className="profile-dropdown">
 
                             <div className="profile-dropdown-header">
-
                                 <strong>
                                     {user?.name || "User"}
                                 </strong>
-
-                                <span>
-                                    {user?.role?.name || config.roleName}
-                                </span>
-
-                                <small>
-                                    <Mail size={13} />
-                                    {user?.email || "No email available"}
-                                </small>
-
                             </div>
 
                             <div className="profile-dropdown-divider"></div>
@@ -146,21 +183,21 @@ function DashboardHeader({ config }) {
                                 <span>View Profile</span>
                             </button>
 
+                            <div className="profile-dropdown-divider"></div>
+
+                            <button
+                                type="button"
+                                className="profile-dropdown-item profile-dropdown-logout"
+                                onClick={handleLogout}
+                            >
+                                <LogOut size={17} />
+                                <span>Logout</span>
+                            </button>
+
                         </div>
                     )}
 
                 </div>
-
-                {/* Logout */}
-                <button
-                    type="button"
-                    className="header-icon-button header-logout-button"
-                    onClick={handleLogout}
-                    aria-label="Logout"
-                    title="Logout"
-                >
-                    <LogOut size={19} />
-                </button>
 
                 {/* Logout Error */}
                 {logoutError && (

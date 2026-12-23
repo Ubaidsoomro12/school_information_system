@@ -25,7 +25,7 @@ function DashboardLayout({
                 <main className="dashboard-content">
                     <div className="dashboard-welcome">
                         <h1>{config.title}</h1>
-                        <p>{config.subtitle}</p>
+                        {/* <p>{config.subtitle}</p> */}
                     </div>
 
                     {children}

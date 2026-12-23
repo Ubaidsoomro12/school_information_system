@@ -7,7 +7,16 @@ function DashboardSidebar({ config }) {
       {/* Sidebar Brand */}
       <div className="sidebar-brand">
         <div className="sidebar-brand-icon">
-          <GraduationCap size={25} />
+          <img
+            src="/uploads/logos/main_logo_white.png"
+            alt="School Logo"
+            style={{
+              width: "85px",
+              height: "85px",
+              objectFit: "contain",
+              display: "block",
+            }}
+          />
         </div>
 
         <div className="sidebar-brand-text">
@@ -47,9 +56,11 @@ function DashboardSidebar({ config }) {
 
       {/* Sidebar Footer */}
       <div className="sidebar-footer">
-    
-        <span> ©   All Rights Reserved By. <br /> <br /> " METAWAVE INNOVATIONS LTD "  </span>
-
+        <span>
+          {" "}
+          © All Rights Reserved By. <br /> <br /> " METAWAVE INNOVATIONS LTD
+          "{" "}
+        </span>
       </div>
     </aside>
   );

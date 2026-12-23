@@ -53,6 +53,23 @@ const KIND_META = {
     }
 };
 
+// Auto-filled department per portal roleId
+const PORTAL_DEPARTMENT = {
+    3: "Human Resources",
+    5: "Learning Management",
+    8: "Parent Council",
+    9: "Finance",
+    10: "Administration",
+    11: "Library",
+    12: "Transport",
+    13: "Examination",
+    14: "Inventory",
+    15: "Hostel",
+    17: "Sports",
+    18: "Events",
+    19: "Maintenance"
+};
+
 const emptyForm = {
     fullName: "",
     email: "",
@@ -91,12 +108,14 @@ function PeopleManagement({ kindKey }) {
     const [createForm, setCreateForm] = useState(emptyForm);
     const [createError, setCreateError] = useState("");
     const [creating, setCreating] = useState(false);
+    const [createDeptTouched, setCreateDeptTouched] = useState(false);
 
     const [showEdit, setShowEdit] = useState(false);
     const [editTarget, setEditTarget] = useState(null);
     const [editForm, setEditForm] = useState(emptyForm);
     const [editError, setEditError] = useState("");
     const [savingEdit, setSavingEdit] = useState(false);
+    const [editDeptTouched, setEditDeptTouched] = useState(false);
 
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
@@ -147,6 +166,28 @@ function PeopleManagement({ kindKey }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [kind]);
 
+    // ── Auto-fill department in Create modal when role changes ──
+    useEffect(() => {
+        if (kind !== "staff") return;
+        if (createDeptTouched) return;
+        const defaultDept = PORTAL_DEPARTMENT[Number(createForm.roleId)] || "";
+        if (createForm.department !== defaultDept) {
+            setCreateForm((prev) => ({ ...prev, department: defaultDept }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [createForm.roleId, createDeptTouched, kind]);
+
+    // ── Auto-fill department in Edit modal when role changes ──
+    useEffect(() => {
+        if (kind !== "staff") return;
+        if (editDeptTouched) return;
+        const defaultDept = PORTAL_DEPARTMENT[Number(editForm.roleId)] || "";
+        if (editForm.department !== defaultDept) {
+            setEditForm((prev) => ({ ...prev, department: defaultDept }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [editForm.roleId, editDeptTouched, kind]);
+
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return people;
@@ -165,10 +206,13 @@ function PeopleManagement({ kindKey }) {
     }, [people, search]);
 
     const openCreate = () => {
+        const initialRoleId = roles[0]?.roleId ?? 3;
         setCreateForm({
             ...emptyForm,
-            roleId: roles[0]?.roleId ?? 3
+            roleId: initialRoleId,
+            department: PORTAL_DEPARTMENT[Number(initialRoleId)] || ""
         });
+        setCreateDeptTouched(false);
         setCreateError("");
         setShowCreate(true);
     };
@@ -243,6 +287,8 @@ function PeopleManagement({ kindKey }) {
             roleId: person.roleId || 3,
             password: ""
         });
+        // Existing department values should NOT be auto-overwritten
+        setEditDeptTouched(true);
         setEditError("");
         setShowEdit(true);
     };
@@ -978,14 +1024,18 @@ function PeopleManagement({ kindKey }) {
                                                         value={
                                                             createForm.department
                                                         }
-                                                        onChange={(e) =>
+                                                        onChange={(e) => {
+                                                            setCreateDeptTouched(
+                                                                true
+                                                            );
                                                             setCreateForm({
                                                                 ...createForm,
                                                                 department:
                                                                     e.target
                                                                         .value
-                                                            })
-                                                        }
+                                                            });
+                                                        }}
+                                                        placeholder="Auto-filled from role — edit if needed"
                                                     />
                                                 </label>
                                                 <label>
@@ -1389,14 +1439,18 @@ function PeopleManagement({ kindKey }) {
                                                         value={
                                                             editForm.department
                                                         }
-                                                        onChange={(e) =>
+                                                        onChange={(e) => {
+                                                            setEditDeptTouched(
+                                                                true
+                                                            );
                                                             setEditForm({
                                                                 ...editForm,
                                                                 department:
                                                                     e.target
                                                                         .value
-                                                            })
-                                                        }
+                                                            });
+                                                        }}
+                                                        placeholder="Auto-filled from role — edit if needed"
                                                     />
                                                 </label>
                                                 <label>

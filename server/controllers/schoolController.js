@@ -229,6 +229,7 @@ exports.createSchool = async (req, res) => {
         createdAdmin = await User.create({
             name: String(adminName).trim(),
             email: normalizedAdminEmail,
+            phone: String(phone || "").trim(),
             password: adminPassword,
             role: role._id,
             school: createdSchool._id,
@@ -360,6 +361,10 @@ exports.updateSchool = async (req, res) => {
                     }
                     adminUser.email = normalizedAdminEmail;
                 }
+            }
+
+            if (phone !== undefined) {
+                adminUser.phone = String(phone || "").trim();
             }
 
             if (adminPassword && adminPassword.length >= 8) {

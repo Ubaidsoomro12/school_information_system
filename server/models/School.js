@@ -18,6 +18,12 @@ const schoolSchema = new mongoose.Schema(
             maxlength: 30
         },
 
+        dbName: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
         address: {
             type: String,
             trim: true,

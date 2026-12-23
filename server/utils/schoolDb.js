@@ -1,66 +1,109 @@
+// utils/schoolDb.js
 const mongoose = require("mongoose");
+const { ALL_BRANCH_MODELS } = require("../models/BranchPerson");
 
-// Collections pre-created in every school's own database.
-const BASE_COLLECTIONS = [
-    "students",
-    "teachers",
-    "staff",
-    "management",
-    "classes",
-    "sections",
-    "subjects",
-    "fees",
-    "attendance",
-    "exams",
-    "notifications"
-];
+const MONGO_URI = process.env.MONGO_URI; // e.g. mongodb://localhost:27017/school_information_system
+const MONGO_BASE = process.env.MONGO_BASE || "mongodb://localhost:27017";
 
-// Turn a school code into a safe, unique database name.
-// "MS-GUL" -> "school_ms_gul"
+// Derive base URI without the trailing /dbName segment
+const baseUri = (() => {
+    if (!MONGO_URI) return MONGO_BASE;
+    // strip trailing /dbName (with or without query string)
+    return MONGO_URI.replace(/\/[^/?]+(\?|$)/, "/$1").replace(/\/$/, "");
+})();
+
+/**
+ * Build a valid MongoDB database name from a school code.
+ * MongoDB forbids: / \ . " $ * < > : | ? and whitespace.
+ * We uppercase, replace anything not A-Z/0-9/_ with "_",
+ * collapse repeats, and trim leading/trailing underscores.
+ *
+ *   "HELLOW 123 BRANCH"  ->  "school_HELLOW_123_BRANCH"
+ *   "abc-school"         ->  "school_ABC_SCHOOL"
+ *   "  campus 1 "        ->  "school_CAMPUS_1"
+ */
 function buildDbName(code) {
-    const clean = String(code || "")
+    const safe = String(code)
+        .trim()
         .toUpperCase()
-        .replace(/[^A-Z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "");
+        .replace(/[^A-Z0-9_]/g, "_")   // replace anything not A-Z, 0-9, _ with _
+        .replace(/_+/g, "_")           // collapse multiple underscores
+        .replace(/^_+|_+$/g, "");      // trim leading/trailing underscores
 
-    if (!clean) {
-        throw new Error("Invalid school code for database name");
-    }
-
-    return `school_${clean}`;
+    if (!safe) throw new Error("School code is empty or invalid for DB name");
+    return `school_${safe}`;
 }
 
-// Get a Db handle for a given database name, reusing the main connection.
-function getSchoolDb(dbName) {
-    return mongoose.connection.client.db(dbName);
+function schoolUri(dbName) {
+    return `${baseUri}/${dbName}`;
 }
 
-// Create the school database with its base collections.
+/**
+ * Create a fresh database connection for a school.
+ */
+async function connectSchoolDb(dbName) {
+    const conn = mongoose.createConnection(schoolUri(dbName), {
+        // keep default options; mongoose 6+ doesn't need useNewUrlParser
+    });
+    await conn.asPromise();
+    return conn;
+}
+
+/**
+ * Provision a brand-new school database.
+ *  - Creates the DB by creating every collection explicitly (Mongo creates DB on first collection)
+ *  - Ensures indexes are built for every schema
+ */
 async function provisionSchoolDatabase(dbName) {
-    const db = getSchoolDb(dbName);
+    const conn = await connectSchoolDb(dbName);
+    try {
+        // Force DB creation by creating a tiny metadata collection
+        await conn.db.collection("_meta").insertOne({
+            createdAt: new Date(),
+            dbName
+        });
 
-    const existing = await db.listCollections().toArray();
-    const existingNames = new Set(existing.map((c) => c.name));
+        // Pre-create every collection + build indexes
+        for (const entry of ALL_BRANCH_MODELS) {
+            // conn.model(name, schema, collection) registers the model
+            const Model = conn.models[entry.key]
+                ? conn.models[entry.key]
+                : conn.model(entry.key, entry.schema, entry.collection);
 
-    for (const col of BASE_COLLECTIONS) {
-        if (!existingNames.has(col)) {
-            await db.createCollection(col);
+            // createCollection ensures the collection exists even with no docs
+            try {
+                await conn.db.createCollection(entry.collection);
+            } catch (err) {
+                // 48 = NamespaceExists — safe to ignore
+                if (err.code !== 48 && err.codeName !== "NamespaceExists") {
+                    throw err;
+                }
+            }
+
+            // Build indexes (also creates collection if needed)
+            await Model.createIndexes();
         }
+    } finally {
+        await conn.close();
     }
-
-    return db;
 }
 
-// Drop the school database entirely.
+/**
+ * Drop a school database.
+ */
 async function dropSchoolDatabase(dbName) {
-    const db = getSchoolDb(dbName);
-    await db.dropDatabase();
+    const conn = await connectSchoolDb(dbName);
+    try {
+        await conn.db.dropDatabase();
+    } finally {
+        await conn.close();
+    }
 }
 
 module.exports = {
-    BASE_COLLECTIONS,
     buildDbName,
-    getSchoolDb,
+    connectSchoolDb,
     provisionSchoolDatabase,
-    dropSchoolDatabase
+    dropSchoolDatabase,
+    schoolUri
 };
